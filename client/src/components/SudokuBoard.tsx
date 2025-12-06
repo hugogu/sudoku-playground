@@ -3,6 +3,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import { SUDOKU_SIZES, SudokuSize } from "@/lib/sudoku";
 import { motion } from "framer-motion";
+import { useDroppable } from "@dnd-kit/core";
 
 interface SudokuBoardProps {
   board: (number | null)[][];
@@ -12,6 +13,52 @@ interface SudokuBoardProps {
   onCellClick: (row: number, col: number) => void;
   isSolved: boolean;
 }
+
+const DroppableCell = ({ 
+  children, 
+  rowIndex, 
+  colIndex, 
+  isSelected, 
+  isInitial, 
+  onClick, 
+  borderRight, 
+  borderBottom 
+}: any) => {
+  const { isOver, setNodeRef } = useDroppable({
+    id: `cell-${rowIndex}-${colIndex}`,
+    data: { row: rowIndex, col: colIndex },
+    disabled: isInitial,
+  });
+
+  return (
+    <motion.div
+      ref={setNodeRef}
+      whileHover={{ scale: 0.95 }}
+      whileTap={{ scale: 0.9 }}
+      onClick={onClick}
+      className={cn(
+        "aspect-square flex items-center justify-center text-2xl sm:text-4xl font-display rounded-md cursor-pointer transition-colors relative",
+        // Base styles
+        "bg-background text-foreground border-2 border-transparent",
+        // Subgrid dividers
+        borderRight && "mr-1 border-r-primary/30",
+        borderBottom && "mb-1 border-b-primary/30",
+        // Cell States
+        isInitial 
+          ? "font-bold text-primary bg-primary/5" 
+          : "text-foreground font-semibold hover:bg-accent/20",
+        // Selection
+        isSelected && "bg-accent text-accent-foreground ring-2 ring-accent z-10 scale-105 shadow-lg",
+        // Drop target state
+        isOver && !isInitial && "bg-accent/50 ring-2 ring-accent scale-110 z-20",
+        // Empty cell styling
+        !children && !isSelected && !isOver && "bg-muted/30"
+      )}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 export const SudokuBoard: React.FC<SudokuBoardProps> = ({
   board,
@@ -33,7 +80,7 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
   return (
     <div 
       className={cn(
-        "grid gap-1 p-2 bg-card rounded-xl shadow-xl border-4 border-primary/20 select-none",
+        "grid gap-1 p-2 bg-card rounded-xl shadow-xl border-4 border-primary/20 select-none w-full max-w-md mx-auto touch-none",
         gridClass,
         isSolved && "border-green-400 bg-green-50 pointer-events-none opacity-90"
       )}
@@ -49,32 +96,18 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
           const borderBottom = (rowIndex + 1) % config.rows === 0 && rowIndex !== size - 1;
 
           return (
-            <motion.div
+            <DroppableCell
               key={`${rowIndex}-${colIndex}`}
-              whileHover={{ scale: 0.95 }}
-              whileTap={{ scale: 0.9 }}
+              rowIndex={rowIndex}
+              colIndex={colIndex}
+              isSelected={isSelected}
+              isInitial={isInitial}
               onClick={() => onCellClick(rowIndex, colIndex)}
-              className={cn(
-                "aspect-square flex items-center justify-center text-xl sm:text-2xl font-display rounded-md cursor-pointer transition-colors",
-                // Base styles
-                "bg-background text-foreground border-2 border-transparent",
-                // Subgrid dividers
-                borderRight && "mr-1 border-r-primary/30",
-                borderBottom && "mb-1 border-b-primary/30",
-                // Cell States
-                isInitial 
-                  ? "font-bold text-primary bg-primary/5" 
-                  : "text-foreground font-semibold hover:bg-accent/20",
-                // Selection
-                isSelected && "bg-accent text-accent-foreground ring-2 ring-accent z-10 scale-105 shadow-lg",
-                // Highlight same number (optional, could be added later)
-                
-                // Empty cell styling
-                !cell && !isSelected && "bg-muted/30"
-              )}
+              borderRight={borderRight}
+              borderBottom={borderBottom}
             >
               {cell}
-            </motion.div>
+            </DroppableCell>
           );
         })
       )}
