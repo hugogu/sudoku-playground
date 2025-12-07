@@ -8,12 +8,14 @@ interface PrintableSheetProps {
   count: number;
   size: SudokuSize;
   difficulty: "easy" | "medium" | "hard" | "expert";
+  seed: number;
 }
 
 export const PrintableSheet: React.FC<PrintableSheetProps> = ({
   count,
   size,
   difficulty,
+  seed,
 }) => {
   const [puzzles, setPuzzles] = useState<{ puzzle: (number | null)[][] }[]>([]);
 
@@ -22,7 +24,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
       generateSudoku(size, difficulty)
     );
     setPuzzles(newPuzzles);
-  }, [count, size, difficulty]);
+  }, [count, size, difficulty, seed]);
 
   const config = SUDOKU_SIZES[size];
   const gridClass = {

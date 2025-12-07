@@ -53,6 +53,7 @@ export default function Home() {
   // Print state
   const [isPrintDialogOpen, setIsPrintDialogOpen] = useState(false);
   const [printCount, setPrintCount] = useState(4);
+  const [printSeed, setPrintSeed] = useState(0);
 
   // Sensors for drag and drop
   const sensors = useSensors(
@@ -193,6 +194,11 @@ export default function Home() {
     }, 300);
   };
 
+  const openPrintDialog = () => {
+    setPrintSeed(prev => prev + 1);
+    setIsPrintDialogOpen(true);
+  };
+
   // Keyboard support
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -280,7 +286,7 @@ export default function Home() {
                 <Button 
                   variant="secondary" 
                   size="icon" 
-                  onClick={() => setIsPrintDialogOpen(true)}
+                  onClick={openPrintDialog}
                   className="rounded-full hover:bg-primary hover:text-white transition-colors h-8 w-8 sm:h-10 sm:w-10"
                   title="Print Worksheets"
                 >
