@@ -77,7 +77,7 @@ const solveBoard = (board: Board, size: number): boolean => {
   return true;
 };
 
-export const generateSudoku = (size: SudokuSize, difficulty: 'easy' | 'medium' | 'hard' = 'easy') => {
+export const generateSudoku = (size: SudokuSize, difficulty: 'easy' | 'medium' | 'hard' | 'expert' = 'easy') => {
   // 1. Create a full valid board
   const solution = createEmptyBoard(size);
   solveBoard(solution, size);
@@ -90,8 +90,9 @@ export const generateSudoku = (size: SudokuSize, difficulty: 'easy' | 'medium' |
   // This is a simplified difficulty model
   let attempts = size * size; 
   if (difficulty === 'easy') attempts = Math.floor(size * size * 0.3);
-  else if (difficulty === 'medium') attempts = Math.floor(size * size * 0.5);
-  else attempts = Math.floor(size * size * 0.7);
+  else if (difficulty === 'medium') attempts = Math.floor(size * size * 0.45);
+  else if (difficulty === 'hard') attempts = Math.floor(size * size * 0.55);
+  else attempts = Math.floor(size * size * 0.65);
 
   while (attempts > 0) {
     let row = Math.floor(Math.random() * size);

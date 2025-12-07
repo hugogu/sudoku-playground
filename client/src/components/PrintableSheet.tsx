@@ -7,7 +7,7 @@ import mascotImage from "@assets/generated_images/cute_colorful_animal_mascot_fo
 interface PrintableSheetProps {
   count: number;
   size: SudokuSize;
-  difficulty: "easy" | "medium" | "hard";
+  difficulty: "easy" | "medium" | "hard" | "expert";
 }
 
 export const PrintableSheet: React.FC<PrintableSheetProps> = ({

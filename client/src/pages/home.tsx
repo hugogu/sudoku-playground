@@ -39,7 +39,7 @@ import {
 
 export default function Home() {
   const [size, setSize] = useState<SudokuSize>(4);
-  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
+  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard" | "expert">("easy");
   const [gameData, setGameData] = useState<{
     puzzle: (number | null)[][];
     solution: (number | null)[][];
@@ -271,7 +271,8 @@ export default function Home() {
                 <SelectContent>
                   <SelectItem value="easy">Easy Peasy</SelectItem>
                   <SelectItem value="medium">Not too bad</SelectItem>
-                  <SelectItem value="hard">Super Brain!</SelectItem>
+                  <SelectItem value="hard">Tricky</SelectItem>
+                  <SelectItem value="expert">Super Brain!</SelectItem>
                 </SelectContent>
               </Select>
 
