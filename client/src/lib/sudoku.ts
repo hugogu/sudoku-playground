@@ -86,13 +86,33 @@ export const generateSudoku = (size: SudokuSize, difficulty: 'easy' | 'medium' |
   const puzzle = solution.map(row => [...row]);
 
   // 3. Remove numbers based on difficulty
-  // Fewer attempts means easier (less holes), more attempts = harder
-  // This is a simplified difficulty model
-  let attempts = size * size; 
-  if (difficulty === 'easy') attempts = Math.floor(size * size * 0.3);
-  else if (difficulty === 'medium') attempts = Math.floor(size * size * 0.45);
-  else if (difficulty === 'hard') attempts = Math.floor(size * size * 0.55);
-  else attempts = Math.floor(size * size * 0.65);
+  const totalCells = size * size;
+  let visibleCells = totalCells;
+
+  // Specific difficulty tuning for 6x6 (36 cells) based on user feedback
+  if (size === 6) {
+    if (difficulty === 'easy') visibleCells = 24;      // Very easy
+    else if (difficulty === 'medium') visibleCells = 18; // "Not too bad"
+    else if (difficulty === 'hard') visibleCells = 15;   // "Tricky"
+    else if (difficulty === 'expert') visibleCells = 12; // "Super Brain" (Hard)
+  } 
+  // Specific difficulty tuning for 4x4 (16 cells)
+  else if (size === 4) {
+    if (difficulty === 'easy') visibleCells = 10;
+    else if (difficulty === 'medium') visibleCells = 8;
+    else if (difficulty === 'hard') visibleCells = 6;
+    else if (difficulty === 'expert') visibleCells = 5;
+  }
+  // Specific difficulty tuning for 9x9 (81 cells)
+  else {
+    if (difficulty === 'easy') visibleCells = 45;
+    else if (difficulty === 'medium') visibleCells = 36;
+    else if (difficulty === 'hard') visibleCells = 30;
+    else if (difficulty === 'expert') visibleCells = 24;
+  }
+
+  // Calculate attempts (holes)
+  let attempts = totalCells - visibleCells;
 
   while (attempts > 0) {
     let row = Math.floor(Math.random() * size);
