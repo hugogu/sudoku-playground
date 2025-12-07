@@ -237,7 +237,7 @@ export default function Home() {
       onDragEnd={handleDragEnd}
     >
       {/* Printable Content - Hidden by default, shown in print mode */}
-      <PrintableSheet count={printCount} size={size} difficulty={difficulty} />
+      <PrintableSheet count={printCount} size={size} difficulty={difficulty} seed={printSeed} />
 
       {/* Interactive Game - Shown by default, hidden in print mode */}
       <div className="no-print min-h-screen bg-background flex flex-col items-center py-4 px-2 sm:py-8 sm:px-4 relative overflow-hidden touch-manipulation">
