@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { SudokuBoard } from "@/components/SudokuBoard";
 import { NumberPad } from "@/components/NumberPad";
+import { PrintableSheet } from "@/components/PrintableSheet";
 import { generateSudoku, SUDOKU_SIZES, SudokuSize } from "@/lib/sudoku";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,9 +12,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import confetti from "canvas-confetti";
 import mascotImage from "@assets/generated_images/cute_colorful_animal_mascot_for_sudoku_game.png";
-import { RotateCcw, Trophy, Settings2, Play } from "lucide-react";
+import { RotateCcw, Trophy, Settings2, Play, Printer } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "@/hooks/use-toast";
 import { 
@@ -40,6 +49,10 @@ export default function Home() {
   const [isSolved, setIsSolved] = useState(false);
   const [mistakes, setMistakes] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
+  
+  // Print state
+  const [isPrintDialogOpen, setIsPrintDialogOpen] = useState(false);
+  const [printCount, setPrintCount] = useState(4);
 
   // Sensors for drag and drop
   const sensors = useSensors(
@@ -172,6 +185,14 @@ export default function Home() {
     }
   };
 
+  const handlePrint = () => {
+    setIsPrintDialogOpen(false);
+    // Small timeout to allow dialog to close before printing
+    setTimeout(() => {
+      window.print();
+    }, 300);
+  };
+
   // Keyboard support
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -209,7 +230,11 @@ export default function Home() {
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="min-h-screen bg-background flex flex-col items-center py-4 px-2 sm:py-8 sm:px-4 relative overflow-hidden touch-manipulation">
+      {/* Printable Content - Hidden by default, shown in print mode */}
+      <PrintableSheet count={printCount} size={size} difficulty={difficulty} />
+
+      {/* Interactive Game - Shown by default, hidden in print mode */}
+      <div className="no-print min-h-screen bg-background flex flex-col items-center py-4 px-2 sm:py-8 sm:px-4 relative overflow-hidden touch-manipulation">
         {/* Decorative background elements */}
         <div className="absolute top-0 left-0 w-full h-64 bg-gradient-to-b from-secondary/20 to-transparent -z-10" />
         
@@ -250,15 +275,27 @@ export default function Home() {
                 </SelectContent>
               </Select>
 
-              <Button 
-                variant="secondary" 
-                size="icon" 
-                onClick={startNewGame}
-                className="rounded-full hover:rotate-180 transition-transform duration-500 h-8 w-8 sm:h-10 sm:w-10"
-                title="Restart"
-              >
-                <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  variant="secondary" 
+                  size="icon" 
+                  onClick={() => setIsPrintDialogOpen(true)}
+                  className="rounded-full hover:bg-primary hover:text-white transition-colors h-8 w-8 sm:h-10 sm:w-10"
+                  title="Print Worksheets"
+                >
+                  <Printer className="w-4 h-4 sm:w-5 sm:h-5" />
+                </Button>
+                
+                <Button 
+                  variant="secondary" 
+                  size="icon" 
+                  onClick={startNewGame}
+                  className="rounded-full hover:rotate-180 transition-transform duration-500 h-8 w-8 sm:h-10 sm:w-10"
+                  title="Restart"
+                >
+                  <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
+                </Button>
+              </div>
            </div>
         </header>
 
@@ -321,6 +358,41 @@ export default function Home() {
           ) : null}
         </DragOverlay>
       </div>
+
+      {/* Print Dialog */}
+      <Dialog open={isPrintDialogOpen} onOpenChange={setIsPrintDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Print Worksheets</DialogTitle>
+            <DialogDescription>
+              Generate printable Sudoku puzzles for offline play.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium">Number of Puzzles:</span>
+              <Select value={printCount.toString()} onValueChange={(v) => setPrintCount(parseInt(v))}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Select count" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1 Puzzle</SelectItem>
+                  <SelectItem value="2">2 Puzzles</SelectItem>
+                  <SelectItem value="4">4 Puzzles</SelectItem>
+                  <SelectItem value="6">6 Puzzles</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="text-sm text-muted-foreground">
+              Selected: {size}x{size} Grid ({difficulty.toUpperCase()})
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsPrintDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handlePrint}>Print Now</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DndContext>
   );
 }

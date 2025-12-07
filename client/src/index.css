@@ -136,3 +136,19 @@
     @apply font-display;
   }
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: white;
+    background-image: none;
+  }
+  @page {
+    margin: 0.5cm;
+  }
+}
