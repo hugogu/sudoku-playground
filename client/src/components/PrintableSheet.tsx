@@ -53,24 +53,30 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
             <span className="mb-2 font-bold text-gray-500">Puzzle #{index + 1}</span>
             <div
               className={cn(
-                "grid gap-px border-2 border-black bg-black w-full max-w-[300px]",
+                "grid w-full max-w-[300px] border-2 border-black",
                 gridClass
               )}
             >
               {game.puzzle.map((row, rowIndex) =>
                 row.map((cell, colIndex) => {
+                  const isLastCol = colIndex === size - 1;
+                  const isLastRow = rowIndex === size - 1;
+
                   // Calculate borders for subgrids
-                  const borderRight = (colIndex + 1) % config.cols === 0 && colIndex !== size - 1;
-                  const borderBottom = (rowIndex + 1) % config.rows === 0 && rowIndex !== size - 1;
+                  const isSubgridRight = (colIndex + 1) % config.cols === 0 && !isLastCol;
+                  const isSubgridBottom = (rowIndex + 1) % config.rows === 0 && !isLastRow;
 
                   return (
                     <div
                       key={`${rowIndex}-${colIndex}`}
                       className={cn(
                         "aspect-square flex items-center justify-center text-xl font-display bg-white",
-                         // Subgrid thick borders
-                         borderRight && "border-r-2 border-r-black",
-                         borderBottom && "border-b-2 border-b-black"
+                         // Base borders
+                         !isLastCol && "border-r border-black",
+                         !isLastRow && "border-b border-black",
+                         // Subgrid thick borders (overrides base)
+                         isSubgridRight && "border-r-[3px]",
+                         isSubgridBottom && "border-b-[3px]"
                       )}
                     >
                       {cell}
